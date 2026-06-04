@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SabarQuest — PAI Kelas XII</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C9A84C;
+  --gold-light: #F0D080;
+  --gold-dark: #8B6914;
+  --green: #1A6B3C;
+  --green-mid: #2D9B5A;
+  --green-light: #E8F7EE;
+  --green-dark: #0D3D22;
+  --white: #FAFDF8;
+  --cream: #F5EDD6;
+  --text: #1A2B1F;
+  --text-muted: #5A7A64;
+  --danger: #C0392B;
+  --heart: #E74C3C;
+  --xp: #F39C12;
+  --shadow: rgba(26,107,60,0.15);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--white); color:var(--text); overflow-x:hidden; }
+.arabic { font-family:'Amiri',serif; }
+
+/* ===== SCREENS ===== */
+.screen { display:none; min-height:100vh; }
+.screen.active { display:block; }
+
+/* ===== HUD ===== */
+#hud {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  background:rgba(13,61,34,0.97); backdrop-filter:blur(8px);
+  padding:10px 20px; display:flex; align-items:center; gap:12px;
+  border-bottom:1px solid rgba(201,168,76,0.3);
+}
+#hud.hidden { display:none; }
+.hud-logo { font-size:18px; font-weight:800; color:var(--gold); letter-spacing:-0.5px; flex:1; }
+.hud-stat { display:flex; align-items:center; gap:5px; font-size:13px; font-weight:600; }
+.hud-stat .icon { font-size:16px; }
+.xp-count { color:var(--xp); }
+.hearts { color:var(--heart); }
+.level-badge {
+  background:linear-gradient(135deg,var(--gold-dark),var(--gold));
+  color:#fff; font-size:11px; font-weight:700; padding:3px 10px;
+  border-radius:20px; letter-spacing:0.5px;
+}
+.progress-mini {
+  flex:1; max-width:120px; height:6px;
+  background:rgba(255,255,255,0.15); border-radius:3px; overflow:hidden;
+}
+.progress-mini-fill {
+  height:100%; background:linear-gradient(90deg,var(--green-mid),var(--gold));
+  border-radius:3px; transition:width 0.5s ease;
+}
+
+/* ===== BERANDA ===== */
+#screen-home {
+  background: var(--green-dark);
+  min-height:100vh; position:relative; overflow:hidden;
+}
+.home-bg-pattern {
+  position:absolute; inset:0; opacity:0.04;
+  background-image: repeating-linear-gradient(45deg, #C9A84C 0, #C9A84C 1px, transparent 0, transparent 50%);
+  background-size:30px 30px;
+}
+.home-header {
+  position:relative; z-index:2; text-align:center; padding:60px 24px 0;
+}
+.app-badge {
+  display:inline-block; background:rgba(201,168,76,0.2);
+  border:1px solid rgba(201,168,76,0.4); color:var(--gold-light);
+  font-size:12px; font-weight:600; padding:5px 16px; border-radius:20px;
+  letter-spacing:1px; text-transform:uppercase; margin-bottom:20px;
+}
+.home-title {
+  font-size:clamp(28px,6vw,52px); font-weight:800; color:#fff;
+  line-height:1.1; margin-bottom:12px;
+}
+.home-title span { color:var(--gold); }
+.home-subtitle {
+  font-size:16px; color:rgba(255,255,255,0.65); max-width:480px;
+  margin:0 auto 10px; line-height:1.6;
+}
+.home-ayat {
+  font-family:'Amiri',serif; font-size:22px; color:var(--gold-light);
+  margin:16px auto; line-height:1.8; max-width:500px;
+  text-align:center; direction:rtl;
+}
+.home-ayat-terjemah {
+  font-size:13px; color:rgba(255,255,255,0.55); font-style:italic;
+  margin-bottom:32px; text-align:center;
+}
+.home-cards {
+  display:flex; gap:12px; justify-content:center;
+  flex-wrap:wrap; padding:0 24px 24px;
+}
+.home-stat-card {
+  background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);
+  border-radius:var(--radius); padding:16px 24px; text-align:center;
+  min-width:130px;
+}
+.home-stat-card .num { font-size:28px; font-weight:800; color:var(--gold); }
+.home-stat-card .lbl { font-size:12px; color:rgba(255,255,255,0.55); margin-top:2px; }
+.home-illustration {
+  position:relative; z-index:2; display:flex; justify-content:center;
+  padding:24px 24px 0;
+}
+.home-illustration svg { max-width:340px; width:100%; }
+.btn-start {
+  display:block; margin:24px auto; width:fit-content;
+  background:linear-gradient(135deg,var(--green-mid),var(--green));
+  border:2px solid var(--gold); color:#fff; font-size:18px; font-weight:700;
+  padding:16px 48px; border-radius:50px; cursor:pointer;
+  transition:all 0.2s; letter-spacing:0.5px; text-decoration:none;
+  box-shadow:0 6px 24px rgba(0,0,0,0.3);
+}
+.btn-start:hover { transform:translateY(-2px); box-shadow:0 10px 32px rgba(0,0,0,0.4); }
+.home-features {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px; padding:0 24px 60px; max-width:700px; margin:0 auto;
+}
+.feat-card {
+  background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);
+  border-radius:var(--radius-sm); padding:16px 12px; text-align:center;
+}
+.feat-card .feat-icon { font-size:28px; margin-bottom:8px; }
+.feat-card .feat-title { font-size:12px; font-weight:600; color:#fff; }
+.feat-card .feat-desc { font-size:11px; color:rgba(255,255,255,0.45); margin-top:4px; }
+
+/* ===== LOGIN ===== */
+#screen-login {
+  background:var(--green-dark); min-height:100vh;
+  display:flex; align-items:center; justify-content:center; padding:24px;
+}
+.login-card {
+  background:rgba(255,255,255,0.05); border:1px solid rgba(201,168,76,0.25);
+  border-radius:24px; padding:40px 36px; max-width:420px; width:100%;
+  backdrop-filter:blur(10px);
+}
+.login-logo { text-align:center; margin-bottom:24px; }
+.login-logo .logo-star { font-size:48px; }
+.login-logo h2 { font-size:22px; font-weight:800; color:var(--gold); margin-top:8px; }
+.login-logo p { font-size:13px; color:rgba(255,255,255,0.5); margin-top:4px; }
+.role-tabs { display:flex; gap:8px; margin-bottom:24px; }
+.role-tab {
+  flex:1; padding:10px; border-radius:var(--radius-sm);
+  border:1px solid rgba(255,255,255,0.15); background:transparent;
+  color:rgba(255,255,255,0.5); font-size:13px; font-weight:600;
+  cursor:pointer; transition:all 0.2s; font-family:inherit;
+}
+.role-tab.active {
+  background:var(--gold-dark); border-color:var(--gold);
+  color:var(--gold-light);
+}
+.form-group { margin-bottom:16px; }
+.form-group label { display:block; font-size:12px; font-weight:600; color:rgba(255,255,255,0.6); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px; }
+.form-group input {
+  width:100%; padding:12px 16px; border-radius:var(--radius-sm);
+  border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.08);
+  color:#fff; font-size:14px; font-family:inherit; outline:none;
+  transition:border-color 0.2s;
+}
+.form-group input:focus { border-color:var(--gold); }
+.form-group input::placeholder { color:rgba(255,255,255,0.3); }
+.btn-login {
+  width:100%; padding:14px; border-radius:50px;
+  background:linear-gradient(135deg,var(--green-mid),var(--green));
+  border:2px solid var(--gold); color:#fff; font-size:15px; font-weight:700;
+  cursor:pointer; font-family:inherit; transition:all 0.2s; margin-top:8px;
+}
+.btn-login:hover { transform:translateY(-1px); }
+
+/* ===== MAP / PETA LEVEL ===== */
+#screen-map {
+  background:var(--green-dark); min-height:100vh; padding:80px 24px 40px;
+}
+.map-title { text-align:center; margin-bottom:8px; }
+.map-title h2 { font-size:26px; font-weight:800; color:var(--gold); }
+.map-title p { font-size:14px; color:rgba(255,255,255,0.55); margin-top:4px; }
+.player-info {
+  display:flex; align-items:center; gap:12px;
+  background:rgba(255,255,255,0.06); border:1px solid rgba(201,168,76,0.2);
+  border-radius:var(--radius); padding:16px 20px; margin:20px 0;
+  max-width:500px; margin:16px auto;
+}
+.player-avatar {
+  width:52px; height:52px; border-radius:50%;
+  background:linear-gradient(135deg,var(--green-mid),var(--green));
+  border:3px solid var(--gold); display:flex; align-items:center;
+  justify-content:center; font-size:22px; flex-shrink:0;
+}
+.player-details { flex:1; }
+.player-name { font-size:15px; font-weight:700; color:#fff; }
+.player-level { font-size:12px; color:var(--gold); margin-top:2px; }
+.xp-bar-wrap { margin-top:6px; }
+.xp-bar-label { font-size:11px; color:rgba(255,255,255,0.5); margin-bottom:3px; }
+.xp-bar { height:6px; background:rgba(255,255,255,0.15); border-radius:3px; overflow:hidden; }
+.xp-bar-fill { height:100%; background:linear-gradient(90deg,var(--green-mid),var(--gold)); border-radius:3px; transition:width 0.6s ease; }
+.level-path {
+  max-width:500px; margin:0 auto; position:relative; padding:20px 0;
+}
+.level-connector {
+  position:absolute; left:50%; top:0; bottom:0;
+  width:3px; background:rgba(255,255,255,0.1);
+  transform:translateX(-50%);
+}
+.level-node {
+  position:relative; z-index:2; display:flex; align-items:center;
+  gap:16px; margin-bottom:20px; cursor:pointer; transition:all 0.2s;
+}
+.level-node:hover .node-circle { transform:scale(1.05); }
+.level-node.locked { opacity:0.45; cursor:default; }
+.node-circle {
+  width:64px; height:64px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; font-weight:800; border:3px solid;
+  transition:transform 0.2s; position:relative;
+}
+.node-circle.done { background:var(--green-mid); border-color:var(--gold-light); }
+.node-circle.active { background:var(--gold-dark); border-color:var(--gold); animation:pulse 2s infinite; }
+.node-circle.locked-c { background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.2); }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,0.4)} 50%{box-shadow:0 0 0 12px rgba(201,168,76,0)} }
+.node-info { flex:1; }
+.node-title { font-size:14px; font-weight:700; color:#fff; }
+.node-subtitle { font-size:12px; color:rgba(255,255,255,0.5); margin-top:2px; }
+.node-xp { font-size:11px; color:var(--xp); font-weight:600; margin-top:4px; }
+.node-stars { font-size:14px; }
+
+/* ===== MATERI ===== */
+#screen-materi {
+  background:var(--white); min-height:100vh; padding:80px 0 40px;
+}
+.materi-header {
+  background:linear-gradient(135deg,var(--green-dark),var(--green));
+  padding:32px 24px 24px; color:#fff; position:relative; overflow:hidden;
+}
+.materi-header::after {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:160px; height:160px; border-radius:50%;
+  background:rgba(201,168,76,0.1); border:2px solid rgba(201,168,76,0.2);
+}
+.materi-badge {
+  display:inline-block; background:rgba(201,168,76,0.2);
+  border:1px solid rgba(201,168,76,0.4); color:var(--gold-light);
+  font-size:11px; font-weight:600; padding:4px 12px; border-radius:20px;
+  margin-bottom:12px; text-transform:uppercase; letter-spacing:1px;
+}
+.materi-title { font-size:22px; font-weight:800; line-height:1.3; margin-bottom:8px; }
+.materi-progress-bar {
+  height:6px; background:rgba(255,255,255,0.2);
+  border-radius:3px; overflow:hidden; margin-top:12px;
+}
+.materi-progress-fill {
+  height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-light));
+  border-radius:3px; transition:width 0.5s;
+}
+.materi-cards-container { padding:24px 20px; }
+.materi-card {
+  background:#fff; border-radius:var(--radius); padding:24px;
+  margin-bottom:16px; box-shadow:0 2px 12px var(--shadow);
+  border:1px solid rgba(26,107,60,0.08); transition:all 0.2s;
+}
+.materi-card:hover { transform:translateY(-2px); box-shadow:0 6px 24px var(--shadow); }
+.materi-card-icon { font-size:32px; margin-bottom:12px; }
+.materi-card h3 { font-size:16px; font-weight:700; color:var(--green); margin-bottom:8px; }
+.materi-card p { font-size:14px; color:var(--text-muted); line-height:1.7; }
+.ayat-box {
+  background:var(--green-light); border:1px solid rgba(26,107,60,0.2);
+  border-radius:var(--radius-sm); padding:16px 20px; margin:12px 0;
+}
+.ayat-text { font-family:'Amiri',serif; font-size:22px; text-align:right; direction:rtl; color:var(--green-dark); line-height:1.8; }
+.ayat-terjemah { font-size:13px; color:var(--text-muted); margin-top:8px; font-style:italic; line-height:1.6; }
+.ayat-source { font-size:12px; color:var(--green-mid); font-weight:600; margin-top:6px; }
+.hadis-box {
+  background:var(--cream); border:1px solid rgba(201,168,76,0.3);
+  border-left:4px solid var(--gold); border-radius:var(--radius-sm);
+  padding:16px 20px; margin:12px 0;
+}
+.hadis-text { font-family:'Amiri',serif; font-size:20px; text-align:right; direction:rtl; color:var(--text); line-height:1.8; }
+.hadis-terjemah { font-size:13px; color:var(--text-muted); margin-top:8px; font-style:italic; line-height:1.6; }
+.btn-lanjut {
+  display:block; width:100%; margin:8px 0; padding:14px;
+  background:linear-gradient(135deg,var(--green-mid),var(--green));
+  border:none; border-radius:50px; color:#fff; font-size:15px;
+  font-weight:700; cursor:pointer; font-family:inherit; transition:all 0.2s;
+}
+.btn-lanjut:hover { transform:translateY(-1px); box-shadow:0 6px 20px var(--shadow); }
+.btn-outline {
+  display:block; width:100%; margin:8px 0; padding:12px;
+  background:transparent; border:2px solid var(--green);
+  border-radius:50px; color:var(--green); font-size:14px;
+  font-weight:600; cursor:pointer; font-family:inherit; transition:all 0.2s;
+}
+
+/* ===== QUIZ ===== */
+#screen-quiz {
+  background:var(--white); min-height:100vh; padding:80px 20px 40px;
+}
+.quiz-header {
+  background:linear-gradient(135deg,var(--green-dark),var(--green));
+  border-radius:var(--radius); padding:20px; margin-bottom:20px; color:#fff;
+}
+.quiz-meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.quiz-type-badge {
+  background:rgba(255,255,255,0.15); padding:4px 12px;
+  border-radius:20px; font-size:12px; font-weight:600;
+}
+.quiz-timer {
+  font-size:20px; font-weight:800; color:var(--gold);
+  font-variant-numeric:tabular-nums;
+}
+.quiz-timer.danger { color:#ff6b6b; animation:blink 0.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.quiz-progress-bar {
+  height:4px; background:rgba(255,255,255,0.2); border-radius:2px;
+}
+.quiz-progress-fill {
+  height:100%; background:var(--gold); border-radius:2px; transition:width 0.3s;
+}
+.quiz-question { font-size:18px; font-weight:700; color:var(--text); margin-bottom:20px; line-height:1.5; }
+.quiz-options { display:grid; gap:10px; }
+.quiz-option {
+  padding:16px 18px; border-radius:var(--radius-sm);
+  border:2px solid rgba(26,107,60,0.15); background:#fff;
+  font-size:14px; font-weight:500; color:var(--text);
+  cursor:pointer; transition:all 0.2s; text-align:left;
+  font-family:inherit; display:flex; align-items:center; gap:12px;
+}
+.quiz-option:hover:not(:disabled) { border-color:var(--green); background:var(--green-light); }
+.quiz-option.correct { background:#e8f7ee; border-color:var(--green-mid); color:var(--green-dark); }
+.quiz-option.wrong { background:#fde8e8; border-color:var(--danger); color:var(--danger); }
+.quiz-option:disabled { cursor:default; }
+.option-letter {
+  width:28px; height:28px; border-radius:50%;
+  background:rgba(26,107,60,0.1); display:flex; align-items:center;
+  justify-content:center; font-size:12px; font-weight:700;
+  flex-shrink:0; color:var(--green);
+}
+.quiz-option.correct .option-letter { background:var(--green-mid); color:#fff; }
+.quiz-option.wrong .option-letter { background:var(--danger); color:#fff; }
+.feedback-box {
+  display:none; padding:16px 20px; border-radius:var(--radius-sm);
+  margin-top:16px; font-size:14px; line-height:1.6;
+}
+.feedback-box.correct { background:#e8f7ee; border:1px solid var(--green-mid); color:var(--green-dark); display:block; }
+.feedback-box.wrong { background:#fde8e8; border:1px solid var(--danger); color:var(--danger); display:block; }
+
+/* ===== DRAG & DROP ===== */
+.dnd-container { display:flex; flex-direction:column; gap:12px; }
+.dnd-item {
+  background:#fff; border:2px solid rgba(26,107,60,0.15);
+  border-radius:var(--radius-sm); padding:14px 16px;
+  cursor:grab; font-size:14px; line-height:1.6;
+  transition:all 0.2s; user-select:none;
+}
+.dnd-item:active { cursor:grabbing; opacity:0.7; }
+.dnd-item.matched { background:var(--green-light); border-color:var(--green-mid); }
+.dnd-item.dragging { opacity:0.4; }
+.dnd-drop-zone {
+  background:rgba(26,107,60,0.03); border:2px dashed rgba(26,107,60,0.2);
+  border-radius:var(--radius-sm); padding:14px 16px; min-height:56px;
+  transition:all 0.2s; font-size:13px; color:var(--text-muted);
+}
+.dnd-drop-zone.over { background:var(--green-light); border-color:var(--green-mid); }
+.dnd-drop-zone.filled { border-style:solid; border-color:var(--green-mid); background:var(--green-light); }
+
+/* ===== PUZZLE ===== */
+.puzzle-container { display:flex; flex-wrap:wrap; gap:8px; padding:16px; background:rgba(26,107,60,0.04); border-radius:var(--radius-sm); min-height:80px; }
+.puzzle-word {
+  background:var(--green-light); border:1px solid rgba(26,107,60,0.2);
+  border-radius:8px; padding:8px 14px; font-size:14px; font-weight:600;
+  cursor:pointer; transition:all 0.15s; color:var(--green-dark);
+}
+.puzzle-word:hover { background:var(--green-mid); color:#fff; }
+.puzzle-word.selected { background:var(--green); color:#fff; border-color:var(--green-dark); }
+.puzzle-word.arabic { font-family:'Amiri',serif; font-size:20px; }
+.puzzle-answer-area {
+  display:flex; flex-wrap:wrap; gap:8px; min-height:60px;
+  border:2px dashed rgba(26,107,60,0.2); border-radius:var(--radius-sm);
+  padding:12px; margin-top:12px; background:#fff;
+}
+.answer-word {
+  background:var(--gold-dark); color:#fff; border-radius:8px;
+  padding:8px 14px; font-size:14px; font-weight:600; cursor:pointer;
+  transition:all 0.15s;
+}
+.answer-word:hover { background:var(--danger); }
+.answer-word.arabic { font-family:'Amiri',serif; font-size:18px; }
+
+/* ===== TRUE/FALSE ===== */
+.tf-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+.tf-btn {
+  padding:20px; border-radius:var(--radius); border:2px solid;
+  font-size:20px; font-weight:800; cursor:pointer; transition:all 0.2s;
+  font-family:inherit; display:flex; flex-direction:column;
+  align-items:center; gap:8px;
+}
+.tf-btn.benar { border-color:var(--green-mid); color:var(--green-mid); background:#fff; }
+.tf-btn.salah { border-color:var(--danger); color:var(--danger); background:#fff; }
+.tf-btn.benar:hover:not(:disabled) { background:var(--green-mid); color:#fff; }
+.tf-btn.salah:hover:not(:disabled) { background:var(--danger); color:#fff; }
+.tf-btn.correct { background:var(--green-mid); color:#fff; border-color:var(--green-mid); }
+.tf-btn.wrong { background:var(--danger); color:#fff; border-color:var(--danger); }
+.tf-icon { font-size:32px; }
+
+/* ===== RESULT / REWARD ===== */
+#screen-result {
+  background:var(--green-dark); min-height:100vh; padding:80px 24px 40px;
+  display:flex; align-items:center; justify-content:center;
+}
+.result-card {
+  background:rgba(255,255,255,0.06); border:1px solid rgba(201,168,76,0.3);
+  border-radius:24px; padding:40px 32px; max-width:420px; width:100%;
+  text-align:center;
+}
+.result-badge-icon { font-size:80px; margin-bottom:16px; display:block; }
+.result-title { font-size:26px; font-weight:800; color:var(--gold); margin-bottom:8px; }
+.result-subtitle { font-size:14px; color:rgba(255,255,255,0.6); line-height:1.6; }
+.result-xp {
+  background:rgba(243,156,18,0.15); border:1px solid rgba(243,156,18,0.3);
+  border-radius:50px; padding:10px 24px; display:inline-block;
+  font-size:22px; font-weight:800; color:var(--xp); margin:20px 0;
+}
+.badge-grid { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:16px 0; }
+.badge-item {
+  background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);
+  border-radius:var(--radius-sm); padding:10px 14px; text-align:center;
+  min-width:80px;
+}
+.badge-item .bi { font-size:24px; }
+.badge-item .bl { font-size:10px; color:rgba(255,255,255,0.5); margin-top:4px; }
+.motivasi-quote {
+  font-family:'Amiri',serif; font-size:18px; color:var(--gold-light);
+  direction:rtl; text-align:center; margin:16px 0 6px; line-height:1.7;
+}
+.motivasi-sub { font-size:12px; color:rgba(255,255,255,0.5); font-style:italic; }
+
+/* ===== LEADERBOARD ===== */
+#screen-leaderboard {
+  background:var(--white); min-height:100vh; padding:80px 20px 40px;
+}
+.lb-header { text-align:center; margin-bottom:24px; }
+.lb-header h2 { font-size:24px; font-weight:800; color:var(--green); }
+.lb-header p { font-size:13px; color:var(--text-muted); margin-top:4px; }
+.lb-top3 { display:flex; justify-content:center; align-items:flex-end; gap:8px; margin-bottom:24px; padding:0 8px; }
+.lb-top-item { text-align:center; flex:1; max-width:100px; }
+.lb-top-item.rank1 { flex:1.2; }
+.lb-avatar {
+  width:56px; height:56px; border-radius:50%; margin:0 auto 6px;
+  display:flex; align-items:center; justify-content:center; font-size:24px;
+  border:3px solid;
+}
+.rank1 .lb-avatar { width:64px; height:64px; font-size:28px; border-color:var(--gold); background:rgba(201,168,76,0.2); }
+.rank2 .lb-avatar { border-color:#C0C0C0; background:rgba(192,192,192,0.15); }
+.rank3 .lb-avatar { border-color:#CD7F32; background:rgba(205,127,50,0.15); }
+.lb-name { font-size:12px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lb-xp-val { font-size:13px; font-weight:800; }
+.rank1 .lb-xp-val { color:var(--gold-dark); }
+.rank2 .lb-xp-val { color:#888; }
+.rank3 .lb-xp-val { color:#CD7F32; }
+.lb-crown { font-size:20px; margin-bottom:2px; }
+.lb-list { display:flex; flex-direction:column; gap:8px; }
+.lb-row {
+  display:flex; align-items:center; gap:12px; background:#fff;
+  border:1px solid rgba(26,107,60,0.08); border-radius:var(--radius-sm);
+  padding:12px 16px;
+}
+.lb-rank { font-size:14px; font-weight:800; color:var(--text-muted); width:24px; flex-shrink:0; }
+.lb-row-avatar { width:36px; height:36px; border-radius:50%; background:var(--green-light); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.lb-row-name { flex:1; font-size:14px; font-weight:600; color:var(--text); }
+.lb-row-level { font-size:11px; color:var(--text-muted); }
+.lb-row-xp { font-size:13px; font-weight:800; color:var(--green); }
+.lb-row.me { background:var(--green-light); border-color:var(--green-mid); }
+
+/* ===== DASHBOARD GURU ===== */
+#screen-dashboard {
+  background:var(--white); min-height:100vh; padding:80px 20px 40px;
+}
+.dash-stats { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:20px; }
+.dash-stat-card {
+  background:#fff; border:1px solid rgba(26,107,60,0.1);
+  border-radius:var(--radius); padding:16px 18px;
+  box-shadow:0 2px 8px var(--shadow);
+}
+.dash-stat-card .label { font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600; }
+.dash-stat-card .value { font-size:28px; font-weight:800; color:var(--green); margin-top:4px; }
+.dash-stat-card .sub { font-size:12px; color:var(--text-muted); }
+.student-list { display:flex; flex-direction:column; gap:8px; }
+.student-row {
+  background:#fff; border:1px solid rgba(26,107,60,0.08);
+  border-radius:var(--radius-sm); padding:12px 16px;
+  display:flex; align-items:center; gap:12px;
+}
+.stu-avatar { width:36px; height:36px; border-radius:50%; background:var(--green-light); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.stu-info { flex:1; }
+.stu-name { font-size:14px; font-weight:600; color:var(--text); }
+.stu-progress { display:flex; align-items:center; gap:6px; margin-top:4px; }
+.stu-prog-bar { flex:1; height:4px; background:rgba(26,107,60,0.1); border-radius:2px; overflow:hidden; }
+.stu-prog-fill { height:100%; background:var(--green-mid); border-radius:2px; }
+.stu-prog-pct { font-size:11px; color:var(--text-muted); }
+.stu-xp { font-size:13px; font-weight:700; color:var(--gold-dark); }
+.stu-grade {
+  font-size:16px; font-weight:800; padding:4px 10px; border-radius:8px;
+}
+.grade-a { background:rgba(26,107,60,0.1); color:var(--green); }
+.grade-b { background:rgba(243,156,18,0.1); color:var(--xp); }
+.grade-c { background:rgba(192,57,43,0.1); color:var(--danger); }
+
+/* ===== ANIMASI XP ===== */
+.xp-popup {
+  position:fixed; pointer-events:none; z-index:9999;
+  font-size:20px; font-weight:800; color:var(--xp);
+  animation:xpFloat 1.5s ease-out forwards;
+}
+@keyframes xpFloat { 0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-80px)} }
+.confetti { position:fixed; pointer-events:none; z-index:9999; }
+.confetti-piece {
+  position:absolute; width:10px; height:10px;
+  animation:confettifall 1.5s ease-out forwards;
+}
+@keyframes confettifall { 0%{transform:translateY(0) rotate(0);opacity:1} 100%{transform:translateY(200px) rotate(720deg);opacity:0} }
+
+/* ===== NAV BAR BOTTOM ===== */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; z-index:900;
+  background:rgba(13,61,34,0.97); border-top:1px solid rgba(201,168,76,0.2);
+  display:flex; padding:8px 0 env(safe-area-inset-bottom,8px);
+}
+.bottom-nav.hidden { display:none; }
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center;
+  gap:3px; padding:6px; cursor:pointer; transition:all 0.2s; border:none;
+  background:transparent; color:rgba(255,255,255,0.45); font-family:inherit;
+}
+.nav-item.active { color:var(--gold); }
+.nav-item .nav-icon { font-size:22px; }
+.nav-item .nav-label { font-size:10px; font-weight:600; letter-spacing:0.3px; }
+
+/* ===== SERTIFIKAT ===== */
+#screen-sertifikat {
+  background:var(--green-dark); min-height:100vh; padding:80px 20px 40px;
+  display:flex; align-items:center; justify-content:center;
+}
+.cert-card {
+  background:linear-gradient(135deg,#0D3D22,#1A6B3C);
+  border:2px solid var(--gold); border-radius:24px; padding:40px 32px;
+  max-width:420px; width:100%; text-align:center; position:relative; overflow:hidden;
+}
+.cert-corner { position:absolute; font-size:40px; opacity:0.2; }
+.cert-corner.tl { top:12px; left:12px; }
+.cert-corner.tr { top:12px; right:12px; }
+.cert-corner.bl { bottom:12px; left:12px; }
+.cert-corner.br { bottom:12px; right:12px; }
+.cert-logo { font-size:48px; margin-bottom:12px; }
+.cert-title { font-size:13px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); font-weight:600; margin-bottom:8px; }
+.cert-main { font-family:'Amiri',serif; font-size:28px; color:#fff; margin:12px 0; }
+.cert-name { font-size:22px; font-weight:800; color:var(--gold-light); margin:8px 0; }
+.cert-body { font-size:13px; color:rgba(255,255,255,0.65); line-height:1.6; margin:12px 0; }
+.cert-footer { margin-top:24px; padding-top:20px; border-top:1px solid rgba(201,168,76,0.3); }
+.cert-seal { font-size:11px; color:rgba(255,255,255,0.4); }
+
+/* ===== MISC ===== */
+.section-title { font-size:18px; font-weight:800; color:var(--text); margin-bottom:16px; }
+.green-text { color:var(--green); }
+.gold-text { color:var(--gold-dark); }
+.btn-back {
+  background:none; border:none; color:rgba(255,255,255,0.7);
+  font-size:14px; cursor:pointer; font-family:inherit; padding:4px 0;
+  display:flex; align-items:center; gap:6px; margin-bottom:16px;
+}
+.sub-header { font-size:13px; color:rgba(255,255,255,0.6); margin-top:4px; }
+.chip {
+  display:inline-block; background:var(--green-light);
+  color:var(--green); font-size:11px; font-weight:700; padding:3px 10px;
+  border-radius:20px; margin:2px;
+}
+.divider { height:1px; background:rgba(26,107,60,0.1); margin:16px 0; }
+.hearts-row { display:flex; gap:4px; margin-top:4px; }
+.heart-icon { font-size:18px; transition:all 0.2s; }
+.heart-icon.lost { filter:grayscale(1); opacity:0.3; }
+.info-alert {
+  background:var(--cream); border:1px solid rgba(201,168,76,0.3);
+  border-radius:var(--radius-sm); padding:12px 16px; font-size:13px;
+  color:var(--text-muted); line-height:1.6; margin:12px 0;
+}
+.tab-row { display:flex; gap:8px; overflow-x:auto; margin-bottom:20px; padding-bottom:4px; }
+.tab-btn {
+  padding:8px 16px; border-radius:20px; border:1px solid rgba(26,107,60,0.2);
+  background:#fff; font-size:13px; font-weight:600; color:var(--text-muted);
+  cursor:pointer; white-space:nowrap; font-family:inherit; transition:all 0.2s;
+}
+.tab-btn.active { background:var(--green); color:#fff; border-color:var(--green); }
+.empty-state { text-align:center; padding:40px 20px; color:var(--text-muted); }
+.empty-state .es-icon { font-size:48px; margin-bottom:12px; }
+.screen-inner-header {
+  background:linear-gradient(135deg,var(--green-dark),var(--green));
+  padding:24px 20px 20px; color:#fff;
+}
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-logo">☪ SabarQuest</div>
+  <div class="hud-stat xp-count">⭐ <span id="hud-xp">0</span></div>
+  <div class="hud-stat hearts">❤️ <span id="hud-hearts">5</span></div>
+  <div class="level-badge" id="hud-level">Pemula</div>
+  <div class="progress-mini"><div class="progress-mini-fill" id="hud-prog" style="width:0%"></div></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav hidden" id="bottom-nav">
+  <button class="nav-item active" onclick="showScreen('map')" id="nav-map">
+    <span class="nav-icon">🗺️</span><span class="nav-label">Belajar</span>
+  </button>
+  <button class="nav-item" onclick="showScreen('leaderboard')" id="nav-lb">
+    <span class="nav-icon">🏆</span><span class="nav-label">Ranking</span>
+  </button>
+  <button class="nav-item" onclick="showScreen('dashboard')" id="nav-dash">
+    <span class="nav-icon">📊</span><span class="nav-label">Guru</span>
+  </button>
+  <button class="nav-item" onclick="showScreen('sertifikat')" id="nav-cert">
+    <span class="nav-icon">📜</span><span class="nav-label">Sertifikat</span>
+  </button>
+</div>
+
+<!-- ============ SCREEN: HOME ============ -->
+<div id="screen-home" class="screen active">
+  <div class="home-bg-pattern"></div>
+  <div class="home-header">
+    <div class="app-badge">✦ Pendidikan Agama Islam · XII SMA/SMK</div>
+    <h1 class="home-title">Makna <span>Sabar</span> Dalam<br>Menghadapi Ujian</h1>
+    <p class="home-subtitle">Belajar agama dengan cara yang menyenangkan, interaktif, dan gamifikasi seperti Duolingo!</p>
+    <div class="home-ayat" dir="rtl">وَاصْبِرْ وَمَا صَبْرُكَ إِلَّا بِاللَّهِ</div>
+    <p class="home-ayat-terjemah">"Bersabarlah, dan tidaklah kesabaranmu itu kecuali dengan pertolongan Allah" — QS. An-Nahl: 127</p>
+  </div>
+  <div class="home-cards" style="position:relative;z-index:2">
+    <div class="home-stat-card"><div class="num">4</div><div class="lbl">Materi Utama</div></div>
+    <div class="home-stat-card"><div class="num">20+</div><div class="lbl">Soal Latihan</div></div>
+    <div class="home-stat-card"><div class="num">5</div><div class="lbl">Mini Games</div></div>
+  </div>
+  <div style="position:relative;z-index:2;padding:0 24px;">
+    <button class="btn-start" onclick="showScreen('login')">🚀 Mulai Belajar</button>
+  </div>
+  <div class="home-features" style="position:relative;z-index:2">
+    <div class="feat-card"><div class="feat-icon">⭐</div><div class="feat-title">Sistem XP & Level</div><div class="feat-desc">Kumpulkan poin dan naik level</div></div>
+    <div class="feat-card"><div class="feat-icon">🎮</div><div class="feat-title">Mini Games</div><div class="feat-desc">5 jenis permainan interaktif</div></div>
+    <div class="feat-card"><div class="feat-icon">🏅</div><div class="feat-title">Badge & Reward</div><div class="feat-desc">Raih penghargaan islamiku</div></div>
+    <div class="feat-card"><div class="feat-icon">📜</div><div class="feat-title">Sertifikat</div><div class="feat-desc">Sertifikat digital otomatis</div></div>
+  </div>
+</div>
+
+<!-- ============ SCREEN: LOGIN ============ -->
+<div id="screen-login" class="screen" style="display:none">
+  <div id="screen-login-inner" style="background:var(--green-dark);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-star">☪️</div>
+        <h2>SabarQuest</h2>
+        <p>Platform Gamifikasi PAI Kelas XII</p>
+      </div>
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="setRole('siswa',this)">🎓 Siswa</button>
+        <button class="role-tab" onclick="setRole('guru',this)">👨‍🏫 Guru</button>
+      </div>
+      <div class="form-group">
+        <label>Nama Lengkap</label>
+        <input type="text" id="login-name" placeholder="Masukkan nama Anda" />
+      </div>
+      <div class="form-group">
+        <label>Kelas / NIP</label>
+        <input type="text" id="login-class" placeholder="Contoh: XII IPA 1" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" />
+      </div>
+      <button class="btn-login" onclick="doLogin()">Masuk →</button>
+      <p style="text-align:center;margin-top:14px;font-size:12px;color:rgba(255,255,255,0.4)">Demo: masukkan nama apapun & klik Masuk</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN: MAP ============ -->
+<div id="screen-map" class="screen" style="display:none">
+  <div class="map-title">
+    <h2>🗺️ Peta Perjalanan Sabar</h2>
+    <p>Selesaikan setiap level untuk naik tingkat</p>
+  </div>
+  <div class="player-info" style="max-width:500px;margin:16px auto">
+    <div class="player-avatar">🧑‍🎓</div>
+    <div class="player-details">
+      <div class="player-name" id="map-player-name">Ahmad Fauzi</div>
+      <div class="player-level" id="map-level-name">⭐ Pemula → Mukmin Sabar</div>
+      <div class="xp-bar-wrap">
+        <div class="xp-bar-label"><span id="map-xp">0</span> / 500 XP untuk naik level</div>
+        <div class="xp-bar"><div class="xp-bar-fill" id="map-xp-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="level-path">
+    <div class="level-connector"></div>
+    <div class="level-node" onclick="startLevel(0)">
+      <div class="node-circle active">📖</div>
+      <div class="node-info">
+        <div class="node-title">1. Pengertian Sabar</div>
+        <div class="node-subtitle">Mengenal makna sabar secara bahasa & istilah</div>
+        <div class="node-xp">+50 XP · 5 Soal</div>
+        <div class="node-stars" id="stars-0">☆☆☆</div>
+      </div>
+    </div>
+    <div class="level-node" id="node-1">
+      <div class="node-circle locked-c" id="nc-1">🕌</div>
+      <div class="node-info">
+        <div class="node-title">2. Sabar dalam Ketaatan</div>
+        <div class="node-subtitle">Istiqamah dalam ibadah kepada Allah SWT</div>
+        <div class="node-xp">+100 XP · QS. Thaha:132, Al-Kahfi:28</div>
+        <div class="node-stars" id="stars-1">☆☆☆</div>
+      </div>
+    </div>
+    <div class="level-node" id="node-2">
+      <div class="node-circle locked-c" id="nc-2">🛡️</div>
+      <div class="node-info">
+        <div class="node-title">3. Sabar Menjauhi Maksiat</div>
+        <div class="node-subtitle">Mengendalikan hawa nafsu dari kemaksiatan</div>
+        <div class="node-xp">+100 XP · QS. Al-Insan:24</div>
+        <div class="node-stars" id="stars-2">☆☆☆</div>
+      </div>
+    </div>
+    <div class="level-node" id="node-3">
+      <div class="node-circle locked-c" id="nc-3">🌟</div>
+      <div class="node-info">
+        <div class="node-title">4. Sabar Menerima Takdir</div>
+        <div class="node-subtitle">Ridha atas ketentuan Allah SWT</div>
+        <div class="node-xp">+150 XP · QS. Al-Ahqaf:35</div>
+        <div class="node-stars" id="stars-3">☆☆☆</div>
+      </div>
+    </div>
+    <div class="level-node locked" id="node-4">
+      <div class="node-circle locked-c" id="nc-4">🏆</div>
+      <div class="node-info">
+        <div class="node-title">5. Ujian Final & Sertifikat</div>
+        <div class="node-subtitle">Selesaikan semua level untuk buka ini</div>
+        <div class="node-xp">+200 XP · Sertifikat Digital</div>
+        <div class="node-stars" id="stars-4">🔒</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN: MATERI ============ -->
+<div id="screen-materi" class="screen" style="display:none">
+  <div class="materi-header" id="materi-header">
+    <button class="btn-back" onclick="showScreen('map')">← Kembali</button>
+    <div class="materi-badge" id="materi-badge">Level 1</div>
+    <h2 class="materi-title" id="materi-title">Pengertian Sabar</h2>
+    <div class="materi-progress-bar"><div class="materi-progress-fill" id="materi-prog" style="width:0%"></div></div>
+  </div>
+  <div class="materi-cards-container" id="materi-content"></div>
+</div>
+
+<!-- ============ SCREEN: QUIZ ============ -->
+<div id="screen-quiz" class="screen" style="display:none">
+  <div class="quiz-header">
+    <div class="quiz-meta">
+      <div>
+        <div class="quiz-type-badge" id="quiz-type-label">Quiz</div>
+        <div class="hearts-row" id="hearts-display"></div>
+      </div>
+      <div class="quiz-timer" id="quiz-timer">⏱ 30</div>
+    </div>
+    <div>Soal <span id="q-num">1</span> dari <span id="q-total">5</span></div>
+    <div class="quiz-progress-bar" style="margin-top:8px"><div class="quiz-progress-fill" id="q-prog" style="width:0%"></div></div>
+  </div>
+  <div id="quiz-content" style="padding:20px 0"></div>
+</div>
+
+<!-- ============ SCREEN: RESULT ============ -->
+<div id="screen-result" class="screen" style="display:none">
+  <div class="result-card">
+    <span class="result-badge-icon" id="result-icon">🏅</span>
+    <div class="result-title" id="result-title">Luar Biasa!</div>
+    <div class="result-subtitle" id="result-sub">Kamu berhasil menyelesaikan level ini</div>
+    <div class="result-xp" id="result-xp">+50 XP</div>
+    <div class="motivasi-quote" id="result-ayat">إِنَّ اللَّهَ مَعَ الصَّابِرِينَ</div>
+    <div class="motivasi-sub">"Sesungguhnya Allah bersama orang-orang yang sabar" — QS. Al-Baqarah: 153</div>
+    <div class="badge-grid" id="badges-earned"></div>
+    <button class="btn-lanjut" onclick="nextLevelOrMap()" style="margin-top:20px" id="btn-next-level">Level Berikutnya →</button>
+    <button class="btn-outline" onclick="showScreen('map')" style="color:#fff;border-color:rgba(255,255,255,0.3)">Kembali ke Peta</button>
+  </div>
+</div>
+
+<!-- ============ SCREEN: LEADERBOARD ============ -->
+<div id="screen-leaderboard" class="screen" style="display:none">
+  <div class="screen-inner-header">
+    <h2 style="font-size:22px;font-weight:800;color:var(--gold)">🏆 Papan Peringkat</h2>
+    <p class="sub-header">Kelas XII IPA 1 — SMA Negeri 1</p>
+  </div>
+  <div style="padding:20px">
+    <div class="lb-header" style="margin-bottom:16px">
+      <div class="tab-row">
+        <button class="tab-btn active">Minggu Ini</button>
+        <button class="tab-btn">Semua Waktu</button>
+        <button class="tab-btn">Per Materi</button>
+      </div>
+    </div>
+    <div class="lb-top3">
+      <div class="lb-top-item rank2">
+        <div class="lb-avatar">🧑</div>
+        <div style="font-size:20px">🥈</div>
+        <div class="lb-name">Budi S.</div>
+        <div class="lb-xp-val">420 XP</div>
+      </div>
+      <div class="lb-top-item rank1">
+        <div class="lb-crown">👑</div>
+        <div class="lb-avatar">👦</div>
+        <div style="font-size:24px">🥇</div>
+        <div class="lb-name">Ahmad F.</div>
+        <div class="lb-xp-val">580 XP</div>
+      </div>
+      <div class="lb-top-item rank3">
+        <div class="lb-avatar">👩</div>
+        <div style="font-size:20px">🥉</div>
+        <div class="lb-name">Siti R.</div>
+        <div class="lb-xp-val">390 XP</div>
+      </div>
+    </div>
+    <div class="lb-list" id="lb-list"></div>
+  </div>
+</div>
+
+<!-- ============ SCREEN: DASHBOARD GURU ============ -->
+<div id="screen-dashboard" class="screen" style="display:none">
+  <div class="screen-inner-header">
+    <h2 style="font-size:22px;font-weight:800;color:var(--gold)">📊 Dashboard Guru</h2>
+    <p class="sub-header">Progres & Nilai Siswa Real-Time</p>
+  </div>
+  <div style="padding:20px">
+    <div class="dash-stats">
+      <div class="dash-stat-card"><div class="label">Total Siswa</div><div class="value">32</div><div class="sub">Kelas XII IPA 1</div></div>
+      <div class="dash-stat-card"><div class="label">Selesai Semua</div><div class="value">18</div><div class="sub">56% penyelesaian</div></div>
+      <div class="dash-stat-card"><div class="label">Rata-rata XP</div><div class="value">347</div><div class="sub">dari maks. 600</div></div>
+      <div class="dash-stat-card"><div class="label">Nilai Rata-rata</div><div class="value">82</div><div class="sub">Skala 0-100</div></div>
+    </div>
+    <h3 class="section-title">Daftar Siswa</h3>
+    <div class="student-list" id="student-list"></div>
+  </div>
+</div>
+
+<!-- ============ SCREEN: SERTIFIKAT ============ -->
+<div id="screen-sertifikat" class="screen" style="display:none">
+  <div class="cert-card">
+    <span class="cert-corner tl">🌿</span>
+    <span class="cert-corner tr">🌿</span>
+    <span class="cert-corner bl">🌿</span>
+    <span class="cert-corner br">🌿</span>
+    <div class="cert-logo">📜</div>
+    <div class="cert-title">Sertifikat Penyelesaian</div>
+    <div style="font-size:30px;color:var(--gold);margin:4px 0">✦ ✦ ✦</div>
+    <div class="cert-main">شَهَادَةُ الْإِنْجَازِ</div>
+    <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:8px">Dengan bangga diberikan kepada</p>
+    <div class="cert-name" id="cert-name">Ahmad Fauzi</div>
+    <div class="cert-body">Telah berhasil menyelesaikan seluruh materi pembelajaran <strong style="color:var(--gold-light)">Makna Sabar dalam Menghadapi Cobaan dan Ujian</strong> pada mata pelajaran Pendidikan Agama Islam Kelas XII SMA/SMK.</div>
+    <div style="font-family:'Amiri',serif;font-size:18px;color:var(--gold-light);margin:12px 0;direction:rtl">فَاصْبِرْ صَبْرًا جَمِيلًا</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.45);font-style:italic">"Maka bersabarlah dengan kesabaran yang baik" — QS. Al-Ma'arij: 5</div>
+    <div class="cert-footer">
+      <div style="font-size:18px;letter-spacing:4px;color:var(--gold);margin-bottom:8px">SabarQuest · PAI XII</div>
+      <div class="cert-seal" id="cert-date">Diberikan pada: —</div>
+    </div>
+  </div>
+  <button class="btn-lanjut" style="max-width:300px;margin:20px auto" onclick="alert('Fitur unduh tersedia di versi lengkap!')">⬇️ Unduh Sertifikat</button>
+</div>
+
+<script>
+// ===== STATE =====
+const state = {
+  role: 'siswa',
+  playerName: 'Ahmad Fauzi',
+  playerClass: 'XII IPA 1',
+  xp: 0,
+  hearts: 5,
+  maxHearts: 5,
+  level: 0,
+  levelName: 'Pemula',
+  completedLevels: [],
+  currentLevel: 0,
+  scores: {},
+  timerInterval: null,
+  currentQ: 0,
+  quizQuestions: [],
+  correctCount: 0,
+  wrongCount: 0,
+  quizType: 'mcq',
+  selectedPuzzle: [],
+  puzzleAnswer: [],
+  dndAnswers: {}
+};
+
+const LEVELS = [
+  { name: 'Pemula', minXp: 0, maxXp: 200 },
+  { name: 'Mukmin Sabar', minXp: 200, maxXp: 450 },
+  { name: 'Teladan Sabar', minXp: 450, maxXp: 700 }
+];
+
+const LEVEL_XP = [50,100,100,150,200];
+
+// ===== MATERI DATA =====
+const materiData = [
+  {
+    title: 'Pengertian Sabar',
+    badge: 'Level 1 — Dasar',
+    icon: '📖',
+    content: [
+      { type:'intro', text:'Sabar (صَبْر) secara bahasa berasal dari kata "shabara" yang berarti menahan, mengekang, dan mencegah. Secara istilah, sabar adalah menahan jiwa dari rasa gelisah, menahan lisan dari mengeluh, serta menahan anggota badan dari perbuatan yang tidak terpuji ketika menghadapi cobaan.' },
+      { type:'ayat', arabic:'إِنَّ اللَّهَ مَعَ الصَّابِرِينَ', terjemah:'Sesungguhnya Allah bersama orang-orang yang sabar.', source:'QS. Al-Baqarah: 153' },
+      { type:'card', title:'3 Macam Sabar', items:['Sabar dalam ketaatan kepada Allah','Sabar menjauhi larangan Allah','Sabar menerima takdir Allah'] },
+      { type:'hadis', arabic:'عَجَبًا لِأَمْرِ الْمُؤْمِنِ إِنَّ أَمْرَهُ كُلَّهُ خَيْرٌ', terjemah:'"Sungguh menakjubkan urusan seorang mukmin, sesungguhnya semua urusannya adalah kebaikan baginya." (HR. Muslim)' }
+    ]
+  },
+  {
+    title: 'Sabar dalam Ketaatan',
+    badge: 'Level 2 — Ketaatan',
+    icon: '🕌',
+    content: [
+      { type:'intro', text:'Sabar dalam ketaatan berarti istiqamah dan tekun dalam melaksanakan perintah Allah SWT meskipun terasa berat. Ibadah seperti shalat, puasa, dan zakat membutuhkan kesabaran untuk dilakukan secara konsisten.' },
+      { type:'ayat', arabic:'وَأْمُرْ أَهْلَكَ بِالصَّلَاةِ وَاصْطَبِرْ عَلَيْهَا', terjemah:'Dan perintahkanlah keluargamu untuk shalat dan bersabarlah dalam mengerjakannya.', source:'QS. Thaha: 132' },
+      { type:'ayat', arabic:'وَاصْبِرْ نَفْسَكَ مَعَ الَّذِينَ يَدْعُونَ رَبَّهُمْ', terjemah:'Dan bersabarlah kamu bersama orang-orang yang menyeru Tuhannya di pagi dan petang hari.', source:'QS. Al-Kahfi: 28' },
+      { type:'card', title:'Cara Bersabar dalam Ibadah', items:['Niatkan ibadah karena Allah, bukan manusia','Mulai dari hal kecil secara istiqamah','Bergabung dengan komunitas yang saling mengingatkan','Ingat pahala & balasan dari Allah'] }
+    ]
+  },
+  {
+    title: 'Sabar Menjauhi Maksiat',
+    badge: 'Level 3 — Pengendalian Diri',
+    icon: '🛡️',
+    content: [
+      { type:'intro', text:'Sabar menjauhi maksiat adalah menahan diri dari melakukan perbuatan yang dilarang oleh Allah SWT. Ini merupakan bentuk sabar yang paling berat karena melawan hawa nafsu dan godaan syaitan.' },
+      { type:'ayat', arabic:'وَاصْبِرْ لِحُكْمِ رَبِّكَ وَلَا تُطِعْ مِنْهُمْ آثِمًا أَوْ كَفُورًا', terjemah:'Dan bersabarlah menunggu ketetapan Tuhanmu, dan janganlah engkau ikuti orang yang berdosa dan orang yang kafir di antara mereka.', source:'QS. Al-Insan: 24' },
+      { type:'card', title:'Strategi Menjauhi Maksiat', items:['Perbanyak dzikir & mengingat Allah','Jauhi lingkungan yang memancing maksiat','Puasa sebagai perisai hawa nafsu','Berteman dengan orang-orang shalih'] },
+      { type:'hadis', arabic:'مَنْ صَمَتَ نَجَا', terjemah:'"Barangsiapa yang diam (dari perkataan buruk), maka ia selamat." (HR. Tirmidzi)' }
+    ]
+  },
+  {
+    title: 'Sabar Menerima Takdir',
+    badge: 'Level 4 — Ridha & Tawakal',
+    icon: '🌟',
+    content: [
+      { type:'intro', text:'Sabar menerima takdir berarti ridha dan ikhlas atas segala ketentuan Allah SWT, baik berupa musibah, ujian, cobaan, maupun hal-hal yang tidak sesuai keinginan kita. Ini adalah puncak keimanan seorang muslim.' },
+      { type:'ayat', arabic:'فَاصْبِرْ كَمَا صَبَرَ أُولُو الْعَزْمِ مِنَ الرُّسُلِ', terjemah:'Maka bersabarlah engkau (Muhammad) sebagaimana kesabaran yang dimiliki oleh para rasul yang memiliki keteguhan hati.', source:'QS. Al-Ahqaf: 35' },
+      { type:'card', title:'Hikmah di Balik Ujian', items:['Allah tidak membebani di atas kemampuan hamba','Setiap ujian menghapus dosa','Derajat meningkat di sisi Allah','Menjadi lebih kuat dan dewasa'] },
+      { type:'ayat', arabic:'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا', terjemah:'Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya.', source:'QS. Al-Baqarah: 286' }
+    ]
+  }
+];
+
+// ===== QUIZ DATA =====
+const quizData = [
+  // Level 0 - MCQ
+  [
+    { type:'mcq', q:'Apa arti kata "صَبَرَ" (shabara) secara bahasa?', opts:['Berteriak','Menahan/mengekang','Berlari','Meminta'], ans:1, explain:'Sabar (shabara) secara bahasa berarti menahan, mengekang, dan mencegah jiwa dari kegelisahan.' },
+    { type:'tf', q:'Sabar hanya berlaku saat tertimpa musibah, bukan saat menjalankan ibadah.', ans:false, explain:'Sabar mencakup 3 hal: sabar dalam ketaatan, menjauhi maksiat, dan menerima takdir.' },
+    { type:'mcq', q:'Berapa macam sabar menurut ulama?', opts:['1 macam','2 macam','3 macam','4 macam'], ans:2, explain:'Sabar terbagi 3: sabar dalam ketaatan, menjauhi maksiat, dan menerima takdir Allah.' },
+    { type:'mcq', q:'"Sesungguhnya Allah bersama orang-orang yang sabar" terdapat pada...', opts:['QS. Ali Imran: 200','QS. Al-Baqarah: 153','QS. Thaha: 132','QS. Al-Kahfi: 28'], ans:1, explain:'Ayat ini terdapat dalam QS. Al-Baqarah ayat 153 tentang keutamaan sabar dan shalat.' },
+    { type:'puzzle', q:'Susun kata-kata berikut menjadi ayat yang benar:', words:['اللَّهَ','إِنَّ','الصَّابِرِينَ','مَعَ'], correctOrder:[0,3,1,2], answer:'إِنَّ اللَّهَ مَعَ الصَّابِرِينَ', isArabic:true }
+  ],
+  // Level 1 - Ketaatan
+  [
+    { type:'mcq', q:'"Dan perintahkanlah keluargamu untuk shalat dan bersabarlah dalam mengerjakannya" adalah...', opts:['QS. Thaha: 132','QS. Al-Kahfi: 28','QS. Al-Baqarah: 153','QS. Ali Imran: 17'], ans:0, explain:'Ayat ini adalah QS. Thaha ayat 132 yang memerintahkan sabar dalam mendirikan shalat.' },
+    { type:'tf', q:'Sabar dalam ibadah berarti hanya beribadah ketika kita merasa semangat saja.', ans:false, explain:'Sabar dalam ibadah justru berarti istiqamah meski berat, terutama saat tidak bersemangat.' },
+    { type:'mcq', q:'QS. Al-Kahfi ayat 28 berbicara tentang bersabar bersama...', opts:['Para ulama besar','Orang-orang yang rajin shalat','Orang yang menyeru Tuhannya pagi dan petang','Para nabi dan rasul'], ans:2, explain:'Al-Kahfi:28 memerintahkan bersabar bersama orang-orang yang berdoa pagi dan sore hari.' },
+    { type:'mcq', q:'Apa yang paling penting dalam menjaga istiqamah beribadah?', opts:['Mencari pujian manusia','Niat ikhlas karena Allah','Menunggu mood yang baik','Beribadah hanya di hari besar'], ans:1, explain:'Ikhlas karena Allah adalah fondasi agar ibadah dapat dilakukan secara konsisten.' },
+    { type:'dnd', q:'Cocokkan surat dengan isinya:', pairs:[['QS. Thaha: 132','Perintah shalat pada keluarga'],['QS. Al-Kahfi: 28','Bersabar bersama orang yang berdoa']], explain:'Thaha:132 tentang perintah shalat, Al-Kahfi:28 tentang bersabar bersama orang beriman.' }
+  ],
+  // Level 2 - Menjauhi Maksiat
+  [
+    { type:'mcq', q:'"Janganlah engkau ikuti orang yang berdosa dan kafir" tercantum dalam...', opts:['QS. Al-Maidah: 2','QS. Al-Insan: 24','QS. Al-Ahqaf: 35','QS. Yunus: 109'], ans:1, explain:'Perintah untuk tidak mengikuti orang berdosa dan kafir terdapat dalam QS. Al-Insan:24.' },
+    { type:'tf', q:'Berpuasa dapat menjadi salah satu cara untuk melatih sabar menjauhi maksiat.', ans:true, explain:'Puasa melatih pengendalian diri dan menguatkan tekad untuk menjauhi hal yang dilarang Allah.' },
+    { type:'mcq', q:'Sabar menjauhi maksiat dianggap paling berat karena...', opts:['Membutuhkan banyak uang','Harus melawan hawa nafsu dan godaan','Dilakukan setiap hari','Memerlukan waktu lama'], ans:1, explain:'Melawan hawa nafsu adalah jihad terbesar (jihad akbar) yang membutuhkan kesabaran ekstra.' },
+    { type:'mcq', q:'"Barangsiapa yang diam maka ia selamat" adalah hadis riwayat...', opts:['Bukhari','Muslim','Tirmidzi','Abu Dawud'], ans:2, explain:'Hadis "man shamata naja" diriwayatkan oleh Imam Tirmidzi tentang menjaga lisan.' },
+    { type:'tf', q:'Berteman dengan orang-orang shalih adalah salah satu cara menjauhi maksiat.', ans:true, explain:'Lingkungan pergaulan sangat mempengaruhi perilaku seseorang, teman baik membantu kita menjauhi maksiat.' }
+  ],
+  // Level 3 - Menerima Takdir
+  [
+    { type:'mcq', q:'QS. Al-Ahqaf ayat 35 memerintahkan kita bersabar seperti...', opts:['Para sahabat nabi','Ulul Azmi (rasul berketeguhan)','Orang-orang mukmin','Malaikat Allah'], ans:1, explain:'Ulul Azmi adalah 5 rasul dengan keteguhan luar biasa: Nuh, Ibrahim, Musa, Isa, Muhammad SAW.' },
+    { type:'mcq', q:'"Allah tidak membebani seseorang melainkan sesuai kemampuannya" ada di...', opts:['QS. Al-Baqarah: 286','QS. Al-Baqarah: 153','QS. An-Nahl: 127','QS. Az-Zumar: 10'], ans:0, explain:'QS. Al-Baqarah:286 menjamin bahwa setiap ujian pasti sesuai kemampuan yang diuji.' },
+    { type:'tf', q:'Setiap ujian dan musibah dapat menjadi penghapus dosa bagi orang yang bersabar.', ans:true, explain:'Hadis shahih menyebutkan bahwa bahkan tusukan duri pun bisa menjadi kafarat (penghapus dosa).' },
+    { type:'mcq', q:'Hikmah utama dari musibah dan ujian adalah...', opts:['Hukuman dari Allah','Meningkatkan derajat & menghapus dosa','Bukti Allah tidak sayang','Kesalahan takdir'], ans:1, explain:'Ujian bagi mukmin adalah cara Allah meningkatkan derajat dan menghapus dosa-dosanya.' },
+    { type:'puzzle', q:'Susun menjadi ayat yang benar:', words:['أُولُو','كَمَا','فَاصْبِرْ','صَبَرَ','الْعَزْمِ'], correctOrder:[2,1,0,3,4], answer:'فَاصْبِرْ كَمَا صَبَرَ أُولُو الْعَزْمِ', isArabic:true }
+  ]
+];
+
+// ===== FUNCTIONS =====
+function setRole(role, btn) {
+  state.role = role;
+  document.querySelectorAll('.role-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function doLogin() {
+  const name = document.getElementById('login-name').value.trim();
+  if (!name) { alert('Masukkan nama terlebih dahulu'); return; }
+  state.playerName = name;
+  state.playerClass = document.getElementById('login-class').value || 'XII IPA 1';
+  document.getElementById('cert-name').textContent = name;
+  document.getElementById('cert-date').textContent = 'Diberikan pada: ' + new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('map-player-name').textContent = name;
+  updateHUD();
+  if (state.role === 'guru') {
+    showScreen('dashboard');
+  } else {
+    showScreen('map');
+  }
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display='none'; });
+  const el = document.getElementById('screen-'+id);
+  if (el) { el.classList.add('active'); el.style.display='block'; }
+
+  const showUI = ['map','materi','quiz','result','leaderboard','dashboard','sertifikat'].includes(id);
+  document.getElementById('hud').classList.toggle('hidden', !showUI);
+  document.getElementById('bottom-nav').classList.toggle('hidden', !showUI);
+
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if (id==='map'||id==='materi'||id==='quiz'||id==='result') document.getElementById('nav-map')?.classList.add('active');
+  if (id==='leaderboard') document.getElementById('nav-lb')?.classList.add('active');
+  if (id==='dashboard') document.getElementById('nav-dash')?.classList.add('active');
+  if (id==='sertifikat') document.getElementById('nav-cert')?.classList.add('active');
+
+  if (id==='leaderboard') buildLeaderboard();
+  if (id==='dashboard') buildDashboard();
+  if (id==='map') updateMap();
+  window.scrollTo(0,0);
+}
+
+function updateHUD() {
+  document.getElementById('hud-xp').textContent = state.xp;
+  document.getElementById('hud-hearts').textContent = state.hearts;
+  const lv = getLevelInfo();
+  document.getElementById('hud-level').textContent = lv.name;
+  const pct = ((state.xp - lv.minXp) / (lv.maxXp - lv.minXp) * 100).toFixed(0);
+  document.getElementById('hud-prog').style.width = Math.min(100,pct)+'%';
+  document.getElementById('map-xp').textContent = state.xp;
+  document.getElementById('map-level-name').textContent = '⭐ '+lv.name;
+  document.getElementById('map-xp-bar').style.width = Math.min(100,pct)+'%';
+}
+
+function getLevelInfo() {
+  for (let i = LEVELS.length-1; i >= 0; i--) {
+    if (state.xp >= LEVELS[i].minXp) return LEVELS[i];
+  }
+  return LEVELS[0];
+}
+
+function addXP(amount) {
+  state.xp += amount;
+  updateHUD();
+}
+
+function loseHeart() {
+  if (state.hearts > 0) state.hearts--;
+  updateHUD();
+}
+
+function startLevel(idx) {
+  state.currentLevel = idx;
+  const mat = materiData[idx];
+  document.getElementById('materi-title').textContent = mat.title;
+  document.getElementById('materi-badge').textContent = mat.badge;
+  document.getElementById('materi-prog').style.width = '0%';
+  renderMateri(mat);
+  showScreen('materi');
+}
+
+function renderMateri(mat) {
+  const container = document.getElementById('materi-content');
+  let html = '';
+  mat.content.forEach((c, i) => {
+    if (c.type === 'intro') {
+      html += `<div class="materi-card"><div class="materi-card-icon">${mat.icon}</div><h3>${mat.title}</h3><p>${c.text}</p></div>`;
+    } else if (c.type === 'ayat') {
+      html += `<div class="materi-card"><div class="ayat-box"><div class="ayat-text" dir="rtl">${c.arabic}</div><div class="ayat-terjemah">"${c.terjemah}"</div><div class="ayat-source">${c.source}</div></div></div>`;
+    } else if (c.type === 'hadis') {
+      html += `<div class="materi-card"><div class="hadis-box"><div class="hadis-text" dir="rtl">${c.arabic}</div><div class="hadis-terjemah">${c.terjemah}</div></div></div>`;
+    } else if (c.type === 'card') {
+      html += `<div class="materi-card"><h3>✨ ${c.title}</h3><ul style="margin-top:8px;padding-left:20px">${c.items.map(it=>`<li style="font-size:14px;color:var(--text-muted);margin-bottom:6px;line-height:1.5">${it}</li>`).join('')}</ul></div>`;
+    }
+    const pct = ((i+1)/mat.content.length*100).toFixed(0);
+    document.getElementById('materi-prog').style.width = pct+'%';
+  });
+  html += `<div style="padding:0 0 20px"><button class="btn-lanjut" onclick="startQuiz(${state.currentLevel})">🎮 Mulai Kuis Level Ini</button><button class="btn-outline" onclick="showScreen('map')">← Kembali ke Peta</button></div>`;
+  container.innerHTML = html;
+}
+
+// ===== QUIZ ENGINE =====
+function startQuiz(levelIdx) {
+  state.currentQ = 0;
+  state.correctCount = 0;
+  state.wrongCount = 0;
+  state.hearts = state.maxHearts;
+  state.quizQuestions = quizData[levelIdx] || quizData[0];
+  updateHUD();
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderHearts() {
+  let h = '';
+  for (let i=0;i<state.maxHearts;i++) h += `<span class="heart-icon${i>=state.hearts?' lost':''}">❤️</span>`;
+  document.getElementById('hearts-display').innerHTML = h;
+}
+
+function renderQuestion() {
+  const q = state.quizQuestions[state.currentQ];
+  if (!q) { finishQuiz(); return; }
+  const total = state.quizQuestions.length;
+  document.getElementById('q-num').textContent = state.currentQ+1;
+  document.getElementById('q-total').textContent = total;
+  document.getElementById('q-prog').style.width = ((state.currentQ/total)*100)+'%';
+  renderHearts();
+
+  clearInterval(state.timerInterval);
+  let timeLeft = q.type === 'puzzle' ? 60 : 30;
+  document.getElementById('quiz-timer').textContent = '⏱ '+timeLeft;
+  document.getElementById('quiz-timer').className = 'quiz-timer';
+  state.timerInterval = setInterval(()=>{
+    timeLeft--;
+    document.getElementById('quiz-timer').textContent = '⏱ '+timeLeft;
+    if (timeLeft <= 10) document.getElementById('quiz-timer').className = 'quiz-timer danger';
+    if (timeLeft <= 0) { clearInterval(state.timerInterval); timeExpired(); }
+  },1000);
+
+  const types = { mcq:'Pilihan Ganda', tf:'Benar atau Salah', dnd:'Cocokkan Pasangan', puzzle:'Susun Ayat' };
+  document.getElementById('quiz-type-label').textContent = types[q.type]||'Quiz';
+
+  const content = document.getElementById('quiz-content');
+  if (q.type === 'mcq') renderMCQ(q, content);
+  else if (q.type === 'tf') renderTF(q, content);
+  else if (q.type === 'dnd') renderDND(q, content);
+  else if (q.type === 'puzzle') renderPuzzle(q, content);
+}
+
+function renderMCQ(q, container) {
+  container.innerHTML = `
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((o,i)=>`<button class="quiz-option" onclick="answerMCQ(${i},${q.ans},'${q.explain.replace(/'/g,"\\'")}')"><span class="option-letter">${'ABCD'[i]}</span>${o}</button>`).join('')}
+    </div>
+    <div class="feedback-box" id="feedback"></div>
+    <div id="next-btn-area"></div>
+  `;
+}
+
+function answerMCQ(chosen, correct, explain) {
+  clearInterval(state.timerInterval);
+  document.querySelectorAll('.quiz-option').forEach(b=>b.disabled=true);
+  const btns = document.querySelectorAll('.quiz-option');
+  const fb = document.getElementById('feedback');
+  if (chosen === correct) {
+    btns[chosen].classList.add('correct');
+    fb.className='feedback-box correct';
+    fb.innerHTML='✅ <strong>Benar!</strong> '+explain;
+    state.correctCount++;
+    addXP(10); showXPPop('+10 XP');
+  } else {
+    btns[chosen].classList.add('wrong');
+    btns[correct].classList.add('correct');
+    fb.className='feedback-box wrong';
+    fb.innerHTML='❌ <strong>Kurang tepat.</strong> '+explain;
+    state.wrongCount++;
+    loseHeart();
+  }
+  showNextBtn();
+}
+
+function renderTF(q, container) {
+  container.innerHTML = `
+    <div class="quiz-question">${q.q}</div>
+    <div class="tf-options">
+      <button class="tf-btn benar" onclick="answerTF(true,${q.ans},'${q.explain.replace(/'/g,"\\'")}')"><span class="tf-icon">✅</span>Benar</button>
+      <button class="tf-btn salah" onclick="answerTF(false,${q.ans},'${q.explain.replace(/'/g,"\\'")}')"><span class="tf-icon">❌</span>Salah</button>
+    </div>
+    <div class="feedback-box" id="feedback"></div>
+    <div id="next-btn-area"></div>
+  `;
+}
+
+function answerTF(chosen, correct, explain) {
+  clearInterval(state.timerInterval);
+  document.querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);
+  const [benarBtn, salahBtn] = document.querySelectorAll('.tf-btn');
+  const fb = document.getElementById('feedback');
+  const correctBool = correct === true || correct === 'true';
+  if (chosen === correctBool) {
+    (chosen ? benarBtn : salahBtn).classList.add('correct');
+    fb.className='feedback-box correct';
+    fb.innerHTML='✅ <strong>Benar!</strong> '+explain;
+    state.correctCount++;
+    addXP(10); showXPPop('+10 XP');
+  } else {
+    (chosen ? benarBtn : salahBtn).classList.add('wrong');
+    (!chosen ? benarBtn : salahBtn).classList.add('correct');
+    fb.className='feedback-box wrong';
+    fb.innerHTML='❌ <strong>Kurang tepat.</strong> '+explain;
+    state.wrongCount++;
+    loseHeart();
+  }
+  showNextBtn();
+}
+
+function renderDND(q, container) {
+  const shuffled = [...q.pairs].sort(()=>Math.random()-0.5);
+  const rights = [...q.pairs.map(p=>p[1])].sort(()=>Math.random()-0.5);
+  state.dndAnswers = {};
+  container.innerHTML = `
+    <div class="quiz-question">${q.q}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+      <div>
+        <div style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Surat</div>
+        ${shuffled.map((p,i)=>`<div class="dnd-item" draggable="true" data-key="${p[0]}" id="dnd-left-${i}" ondragstart="dndDrag(event,'${p[0]}')">${p[0]}</div>`).join('')}
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Isi</div>
+        ${rights.map((r,i)=>`<div class="dnd-drop-zone" id="dnd-zone-${i}" data-value="${r}" ondragover="dndOver(event)" ondrop="dndDrop(event,'${r}')" ondragleave="dndLeave(event)">${r}</div>`).join('')}
+      </div>
+    </div>
+    <div class="feedback-box" id="feedback" style="margin-top:12px"></div>
+    <div id="next-btn-area" style="margin-top:8px"></div>
+    <button class="btn-outline" onclick="checkDND(${JSON.stringify(q.pairs).replace(/"/g,"'")},'${q.explain.replace(/'/g,"\\'")}')">✓ Periksa Jawaban</button>
+  `;
+}
+
+let dndCurrentDrag = '';
+function dndDrag(e, key) { dndCurrentDrag = key; e.target.classList.add('dragging'); }
+function dndOver(e) { e.preventDefault(); e.currentTarget.classList.add('over'); }
+function dndLeave(e) { e.currentTarget.classList.remove('over'); }
+function dndDrop(e, value) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('over');
+  e.currentTarget.classList.add('filled');
+  e.currentTarget.innerHTML = dndCurrentDrag + ' → ' + value;
+  state.dndAnswers[dndCurrentDrag] = value;
+}
+
+function checkDND(pairs, explain) {
+  clearInterval(state.timerInterval);
+  const pairsArr = typeof pairs === 'string' ? JSON.parse(pairs.replace(/'/g,'"')) : pairs;
+  let allCorrect = true;
+  pairsArr.forEach(p => { if (state.dndAnswers[p[0]] !== p[1]) allCorrect = false; });
+  const fb = document.getElementById('feedback');
+  if (allCorrect) {
+    fb.className='feedback-box correct'; fb.innerHTML='✅ <strong>Semua cocok!</strong> '+explain;
+    state.correctCount++; addXP(15); showXPPop('+15 XP');
+  } else {
+    fb.className='feedback-box wrong'; fb.innerHTML='❌ <strong>Ada yang belum cocok.</strong> '+explain;
+    state.wrongCount++; loseHeart();
+  }
+  showNextBtn();
+}
+
+function renderPuzzle(q, container) {
+  state.selectedPuzzle = [];
+  state.puzzleAnswer = [...q.words];
+  const shuffled = [...q.words].sort(()=>Math.random()-0.5);
+  container.innerHTML = `
+    <div class="quiz-question">${q.q}</div>
+    <div class="info-alert" style="font-family:'Amiri',serif;font-size:16px;text-align:right;direction:rtl">Ayat: ${q.answer}</div>
+    <div class="puzzle-container" id="puzzle-words">
+      ${shuffled.map((w,i)=>`<span class="puzzle-word${q.isArabic?' arabic':''}" onclick="pickWord('${w}',${i},this)">${w}</span>`).join('')}
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin:8px 0 4px">Jawaban kamu:</div>
+    <div class="puzzle-answer-area" id="puzzle-answer"></div>
+    <div class="feedback-box" id="feedback" style="margin-top:12px"></div>
+    <div id="next-btn-area" style="margin-top:8px"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn-outline" style="flex:1" onclick="resetPuzzle()">↺ Reset</button>
+      <button class="btn-lanjut" style="flex:2;padding:12px" onclick="checkPuzzle(${JSON.stringify(q.correctOrder)},'${q.explain||"Urutan yang benar: "+q.answer}')">✓ Periksa</button>
+    </div>
+  `;
+}
+
+function pickWord(word, idx, el) {
+  if (el.classList.contains('selected')) return;
+  el.classList.add('selected');
+  state.selectedPuzzle.push({word,idx});
+  const area = document.getElementById('puzzle-answer');
+  const span = document.createElement('span');
+  span.className = 'answer-word arabic';
+  span.textContent = word;
+  span.onclick = () => { el.classList.remove('selected'); state.selectedPuzzle = state.selectedPuzzle.filter(x=>x.word!==word||x.idx!==idx); area.removeChild(span); };
+  area.appendChild(span);
+}
+
+function resetPuzzle() {
+  state.selectedPuzzle = [];
+  document.querySelectorAll('.puzzle-word').forEach(w=>w.classList.remove('selected'));
+  document.getElementById('puzzle-answer').innerHTML = '';
+}
+
+function checkPuzzle(correctOrder, explain) {
+  clearInterval(state.timerInterval);
+  const userWords = state.selectedPuzzle.map(x=>x.word);
+  const correctWords = correctOrder.map(i => state.puzzleAnswer[i]);
+  const isCorrect = userWords.length === correctWords.length && userWords.every((w,i)=>w===correctWords[i]);
+  const fb = document.getElementById('feedback');
+  if (isCorrect) {
+    fb.className='feedback-box correct'; fb.innerHTML='✅ <strong>Urutan benar!</strong> '+explain;
+    state.correctCount++; addXP(20); showXPPop('+20 XP'); launchConfetti();
+  } else {
+    fb.className='feedback-box wrong'; fb.innerHTML='❌ <strong>Urutan belum tepat.</strong> Urutan yang benar: <span style="font-family:Amiri,serif;font-size:18px">'+correctWords.join(' ')+'</span>';
+    state.wrongCount++; loseHeart();
+  }
+  document.querySelectorAll('[onclick*="checkPuzzle"]').forEach(b=>b.disabled=true);
+  showNextBtn();
+}
+
+function timeExpired() {
+  const fb = document.getElementById('feedback');
+  if (fb) {
+    fb.className='feedback-box wrong';
+    fb.innerHTML='⏰ <strong>Waktu habis!</strong> Jawaban tidak tepat. Tetap semangat ya!';
+  }
+  state.wrongCount++;
+  loseHeart();
+  document.querySelectorAll('.quiz-option,.tf-btn').forEach(b=>b.disabled=true);
+  showNextBtn();
+}
+
+function showNextBtn() {
+  const area = document.getElementById('next-btn-area');
+  if (!area) return;
+  const isLast = state.currentQ >= state.quizQuestions.length - 1;
+  area.innerHTML = `<button class="btn-lanjut" style="margin-top:12px" onclick="nextQuestion()">${isLast ? '🏁 Lihat Hasil' : 'Lanjut →'}</button>`;
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= state.quizQuestions.length) { finishQuiz(); return; }
+  renderQuestion();
+}
+
+function finishQuiz() {
+  clearInterval(state.timerInterval);
+  const total = state.quizQuestions.length;
+  const correct = state.correctCount;
+  const pct = Math.round(correct/total*100);
+  const xpEarned = LEVEL_XP[state.currentLevel] || 50;
+  addXP(xpEarned);
+
+  const stars = pct >= 80 ? 3 : pct >= 60 ? 2 : 1;
+  const starStr = '★'.repeat(stars)+'☆'.repeat(3-stars);
+  document.getElementById(`stars-${state.currentLevel}`).textContent = starStr;
+
+  if (!state.completedLevels.includes(state.currentLevel)) {
+    state.completedLevels.push(state.currentLevel);
+  }
+  state.scores[state.currentLevel] = pct;
+
+  document.getElementById('result-icon').textContent = pct>=80?'🏆':pct>=60?'🏅':'📚';
+  document.getElementById('result-title').textContent = pct>=80?'Luar Biasa! 🎉':pct>=60?'Bagus Sekali! 👍':'Terus Semangat! 💪';
+  document.getElementById('result-sub').textContent = `Benar ${correct} dari ${total} soal (${pct}%) — Level ${state.currentLevel+1} selesai`;
+  document.getElementById('result-xp').textContent = `+${xpEarned} XP`;
+
+  const quotes = [
+    {a:'إِنَّ اللَّهَ مَعَ الصَّابِرِينَ', t:'"Sesungguhnya Allah bersama orang-orang yang sabar" — QS. Al-Baqarah: 153'},
+    {a:'وَبَشِّرِ الصَّابِرِينَ', t:'"Dan berikanlah kabar gembira bagi orang-orang yang sabar" — QS. Al-Baqarah: 155'},
+    {a:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا', t:'"Maka sesungguhnya bersama kesulitan ada kemudahan" — QS. Al-Insyirah: 5'}
+  ];
+  const q = quotes[Math.floor(Math.random()*quotes.length)];
+  document.getElementById('result-ayat').textContent = q.a;
+  document.querySelector('.motivasi-sub').textContent = q.t;
+
+  const badges = [];
+  if (pct === 100) badges.push({i:'🎯',l:'Sempurna'});
+  if (state.hearts === state.maxHearts) badges.push({i:'💚',l:'Tanpa Salah'});
+  if (correct >= 3) badges.push({i:'⭐',l:'Bintang'});
+  badges.push({i:'🏅',l:'Level '+( state.currentLevel+1)});
+  document.getElementById('badges-earned').innerHTML = badges.map(b=>`<div class="badge-item"><div class="bi">${b.i}</div><div class="bl">${b.l}</div></div>`).join('');
+
+  const isLast = state.currentLevel >= materiData.length - 1;
+  document.getElementById('btn-next-level').textContent = isLast ? '📜 Lihat Sertifikat' : 'Level Berikutnya →';
+
+  if (pct >= 80) launchConfetti();
+  showScreen('result');
+}
+
+function nextLevelOrMap() {
+  const isLast = state.currentLevel >= materiData.length - 1;
+  if (isLast && state.completedLevels.length >= materiData.length) {
+    showScreen('sertifikat');
+  } else {
+    const next = state.currentLevel + 1;
+    if (next < materiData.length) startLevel(next);
+    else showScreen('sertifikat');
+  }
+}
+
+function updateMap() {
+  for (let i=0; i<materiData.length; i++) {
+    const circle = document.getElementById('nc-'+i);
+    const node = document.getElementById('node-'+i);
+    if (!circle || !node) continue;
+    if (state.completedLevels.includes(i)) {
+      circle.className = 'node-circle done';
+    } else if (i === 0 || state.completedLevels.includes(i-1)) {
+      circle.className = 'node-circle active';
+      node.classList.remove('locked');
+      node.onclick = () => startLevel(i);
+    } else {
+      circle.className = 'node-circle locked-c';
+      node.classList.add('locked');
+      node.onclick = null;
+    }
+  }
+  const finalNode = document.getElementById('node-4');
+  if (finalNode && state.completedLevels.length >= materiData.length) {
+    finalNode.classList.remove('locked');
+    finalNode.onclick = () => showScreen('sertifikat');
+    const fc = document.getElementById('nc-4');
+    if (fc) fc.className='node-circle active';
+  }
+  updateHUD();
+}
+
+// ===== LEADERBOARD =====
+const lbData = [
+  {name:'Ahmad Fauzi',emoji:'👦',xp:580,level:'Teladan Sabar',me:true},
+  {name:'Budi Santoso',emoji:'🧑',xp:420,level:'Mukmin Sabar',me:false},
+  {name:'Siti Rahayu',emoji:'👩',xp:390,level:'Mukmin Sabar',me:false},
+  {name:'Muhammad Ali',emoji:'👨',xp:345,level:'Mukmin Sabar',me:false},
+  {name:'Fatimah Z.',emoji:'👧',xp:310,level:'Pemula',me:false},
+  {name:'Hasan N.',emoji:'👤',xp:280,level:'Pemula',me:false},
+  {name:'Anisa P.',emoji:'🧒',xp:250,level:'Pemula',me:false},
+];
+
+function buildLeaderboard() {
+  const sorted = [...lbData].sort((a,b)=>b.xp-a.xp);
+  const listEl = document.getElementById('lb-list');
+  listEl.innerHTML = sorted.slice(3).map((s,i)=>`
+    <div class="lb-row${s.me?' me':''}">
+      <div class="lb-rank">${i+4}</div>
+      <div class="lb-row-avatar">${s.emoji}</div>
+      <div style="flex:1"><div class="lb-row-name">${s.name}${s.me?' (Kamu)':''}</div><div class="lb-row-level">${s.level}</div></div>
+      <div class="lb-row-xp">${s.xp} XP</div>
+    </div>
+  `).join('');
+}
+
+// ===== DASHBOARD GURU =====
+const studentData = [
+  {name:'Ahmad Fauzi',emoji:'👦',prog:95,xp:580,grade:'A'},
+  {name:'Budi Santoso',emoji:'🧑',prog:75,xp:420,grade:'B'},
+  {name:'Siti Rahayu',emoji:'👩',prog:70,xp:390,grade:'B'},
+  {name:'Muhammad Ali',emoji:'👨',prog:65,xp:345,grade:'B'},
+  {name:'Fatimah Z.',emoji:'👧',prog:55,xp:310,grade:'C'},
+  {name:'Hasan N.',emoji:'👤',prog:50,xp:280,grade:'C'},
+];
+
+function buildDashboard() {
+  document.getElementById('student-list').innerHTML = studentData.map(s=>`
+    <div class="student-row">
+      <div class="stu-avatar">${s.emoji}</div>
+      <div class="stu-info">
+        <div class="stu-name">${s.name}</div>
+        <div class="stu-progress">
+          <div class="stu-prog-bar"><div class="stu-prog-fill" style="width:${s.prog}%"></div></div>
+          <span class="stu-prog-pct">${s.prog}%</span>
+        </div>
+      </div>
+      <div class="stu-xp">${s.xp} XP</div>
+      <div class="stu-grade grade-${s.grade.toLowerCase()}">${s.grade}</div>
+    </div>
+  `).join('');
+}
+
+// ===== EFFECTS =====
+function showXPPop(text) {
+  const el = document.createElement('div');
+  el.className = 'xp-popup';
+  el.textContent = text;
+  el.style.cssText = `left:${Math.random()*60+20}%;top:${Math.random()*30+30}%`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1500);
+}
+
+function launchConfetti() {
+  const colors = ['#C9A84C','#1A6B3C','#F0D080','#2D9B5A','#fff'];
+  const container = document.createElement('div');
+  container.className = 'confetti';
+  container.style.cssText = 'top:0;left:0;width:100%;height:100%;pointer-events:none;position:fixed;z-index:9999';
+  for (let i=0;i<30;i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*30}%;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50%':'2px'};animation-delay:${Math.random()*0.5}s`;
+    container.appendChild(piece);
+  }
+  document.body.appendChild(container);
+  setTimeout(()=>container.remove(),2000);
+}
+
+// ===== INIT =====
+updateHUD();
+buildLeaderboard();
+buildDashboard();
+</script>
+</body>
+</html>
